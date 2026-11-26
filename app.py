@@ -8,15 +8,34 @@ from werkzeug.utils import secure_filename
 
 
 app = Flask(__name__)
+
+# SECRET KEY
 app.secret_key = os.environ.get(
     "SECRET_KEY",
     "development-secret-key"
 )
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "database", "users.db")
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+# PROJECT PATHS
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATABASE = os.path.join(
+    BASE_DIR,
+    "database",
+    "users.db"
+)
+
+UPLOAD_FOLDER = os.path.join(
+    BASE_DIR,
+    "static",
+    "uploads"
+)
+
+ALLOWED_EXTENSIONS = {
+    "png",
+    "jpg",
+    "jpeg",
+    "webp"
+}
 
 PRODUCT_CATEGORIES = [
     "Handmade Products",
@@ -29,16 +48,25 @@ PRODUCT_CATEGORIES = [
 
 # DATABASE CONNECTION
 def get_db():
+
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
+
     return conn
 
 
 # CREATE DATABASE AND TABLES
 def create_database():
 
-    os.makedirs(os.path.dirname(DATABASE), exist_ok=True)
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    os.makedirs(
+        os.path.dirname(DATABASE),
+        exist_ok=True
+    )
+
+    os.makedirs(
+        UPLOAD_FOLDER,
+        exist_ok=True
+    )
 
     conn = get_db()
 
@@ -73,7 +101,7 @@ def create_database():
         ).fetchall()
     ]
 
-    # ADD CATEGORY TO EXISTING DATABASE
+    # ADD CATEGORY TO OLD DATABASE
     if "category" not in columns:
 
         conn.execute("""
@@ -85,10 +113,16 @@ def create_database():
     conn.close()
 
 
+# CREATE DATABASE WHEN APPLICATION STARTS
+# This also runs when Gunicorn imports the app.
+create_database()
+
+
 # LOGIN REQUIRED
 def login_required():
 
     if "user_id" not in session:
+
         flash("Please login first.")
         return False
 
@@ -100,7 +134,8 @@ def allowed_file(filename):
 
     return (
         "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
     )
 
 
@@ -117,12 +152,24 @@ def register():
 
     if request.method == "POST":
 
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
+        name = request.form.get(
+            "name", ""
+        ).strip()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         if not name or not email or len(password) < 8:
-            flash("Enter valid details. Password must be at least 8 characters.")
+
+            flash(
+                "Enter valid details. Password must be at least 8 characters."
+            )
+
             return redirect(url_for("register"))
 
         hashed_password = generate_password_hash(password)
@@ -131,25 +178,31 @@ def register():
 
         try:
 
-            conn.execute(
-                """
+            conn.execute("""
                 INSERT INTO users (name, email, password)
                 VALUES (?, ?, ?)
-                """,
-                (name, email, hashed_password)
-            )
+            """, (
+                name,
+                email,
+                hashed_password
+            ))
 
             conn.commit()
 
-            flash("Registration successful! Please login.")
+            flash(
+                "Registration successful! Please login."
+            )
+
             return redirect(url_for("login"))
 
         except sqlite3.IntegrityError:
 
             flash("Email already registered.")
+
             return redirect(url_for("register"))
 
         finally:
+
             conn.close()
 
     return render_template("register.html")
@@ -161,27 +214,38 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
 
         conn = get_db()
 
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?",
-            (email,)
-        ).fetchone()
+        user = conn.execute("""
+            SELECT *
+            FROM users
+            WHERE email = ?
+        """, (email,)).fetchone()
 
         conn.close()
 
-        if user and check_password_hash(user["password"], password):
+        if user and check_password_hash(
+            user["password"],
+            password
+        ):
 
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
 
             flash("Login successful!")
+
             return redirect(url_for("dashboard"))
 
         flash("Invalid email or password.")
+
         return redirect(url_for("login"))
 
     return render_template("login.html")
@@ -199,23 +263,22 @@ def logout():
 
 
 # DASHBOARD
-# DASHBOARD
 @app.route("/dashboard")
 def dashboard():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
 
-    total_products = conn.execute(
-        """
+    total_products = conn.execute("""
         SELECT COUNT(*)
         FROM products
         WHERE user_id = ?
-        """,
-        (session["user_id"],)
-    ).fetchone()[0]
+    """, (
+        session["user_id"],
+    )).fetchone()[0]
 
     # CATEGORY-WISE PRODUCT COUNT
     category_counts = conn.execute("""
@@ -224,7 +287,9 @@ def dashboard():
         WHERE user_id = ?
         GROUP BY category
         ORDER BY total DESC
-    """, (session["user_id"],)).fetchall()
+    """, (
+        session["user_id"],
+    )).fetchall()
 
     conn.close()
 
@@ -239,8 +304,13 @@ def dashboard():
 @app.route("/marketplace")
 def marketplace():
 
-    search = request.args.get("search", "").strip()
-    selected_category = request.args.get("category", "").strip()
+    search = request.args.get(
+        "search", ""
+    ).strip()
+
+    selected_category = request.args.get(
+        "category", ""
+    ).strip()
 
     conn = get_db()
 
@@ -256,13 +326,19 @@ def marketplace():
     # SEARCH PRODUCT
     if search:
 
-        query += " AND products.product_name LIKE ?"
+        query += """
+            AND products.product_name LIKE ?
+        """
+
         params.append("%" + search + "%")
 
     # FILTER CATEGORY
     if selected_category in PRODUCT_CATEGORIES:
 
-        query += " AND products.category = ?"
+        query += """
+            AND products.category = ?
+        """
+
         params.append(selected_category)
 
     query += " ORDER BY products.id DESC"
@@ -288,6 +364,7 @@ def marketplace():
 def my_products():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
@@ -297,7 +374,9 @@ def my_products():
         FROM products
         WHERE user_id = ?
         ORDER BY id DESC
-    """, (session["user_id"],)).fetchall()
+    """, (
+        session["user_id"],
+    )).fetchall()
 
     conn.close()
 
@@ -312,6 +391,7 @@ def my_products():
 def add_product():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     if request.method == "POST":
@@ -330,11 +410,14 @@ def add_product():
 
         try:
 
-            price = float(request.form.get("price", 0))
+            price = float(
+                request.form.get("price", 0)
+            )
 
         except ValueError:
 
             flash("Enter a valid price.")
+
             return redirect(url_for("add_product"))
 
         image = request.files.get("image")
@@ -347,16 +430,21 @@ def add_product():
         ):
 
             flash("Please enter valid product details.")
+
             return redirect(url_for("add_product"))
 
         if not image or image.filename == "":
 
             flash("Please select a product image.")
+
             return redirect(url_for("add_product"))
 
         if not allowed_file(image.filename):
 
-            flash("Only PNG, JPG, JPEG and WEBP images are allowed.")
+            flash(
+                "Only PNG, JPG, JPEG and WEBP images are allowed."
+            )
+
             return redirect(url_for("add_product"))
 
         extension = secure_filename(
@@ -366,14 +454,24 @@ def add_product():
         filename = str(uuid.uuid4()) + "." + extension
 
         image.save(
-            os.path.join(UPLOAD_FOLDER, filename)
+            os.path.join(
+                UPLOAD_FOLDER,
+                filename
+            )
         )
 
         conn = get_db()
 
         conn.execute("""
             INSERT INTO products
-            (user_id, product_name, price, description, image, category)
+            (
+                user_id,
+                product_name,
+                price,
+                description,
+                image,
+                category
+            )
             VALUES (?, ?, ?, ?, ?, ?)
         """, (
             session["user_id"],
@@ -410,13 +508,16 @@ def product_details(product_id):
         FROM products
         JOIN users ON products.user_id = users.id
         WHERE products.id = ?
-    """, (product_id,)).fetchone()
+    """, (
+        product_id,
+    )).fetchone()
 
     conn.close()
 
     if product is None:
 
         flash("Product not found.")
+
         return redirect(url_for("marketplace"))
 
     return render_template(
@@ -426,10 +527,14 @@ def product_details(product_id):
 
 
 # EDIT PRODUCT
-@app.route("/edit_product/<int:product_id>", methods=["GET", "POST"])
+@app.route(
+    "/edit_product/<int:product_id>",
+    methods=["GET", "POST"]
+)
 def edit_product(product_id):
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
@@ -448,6 +553,7 @@ def edit_product(product_id):
         conn.close()
 
         flash("Product not found.")
+
         return redirect(url_for("my_products"))
 
     if request.method == "POST":
@@ -466,7 +572,9 @@ def edit_product(product_id):
 
         try:
 
-            price = float(request.form.get("price", 0))
+            price = float(
+                request.form.get("price", 0)
+            )
 
         except ValueError:
 
@@ -475,7 +583,10 @@ def edit_product(product_id):
             flash("Enter a valid price.")
 
             return redirect(
-                url_for("edit_product", product_id=product_id)
+                url_for(
+                    "edit_product",
+                    product_id=product_id
+                )
             )
 
         image = request.files.get("image")
@@ -494,7 +605,10 @@ def edit_product(product_id):
             flash("Please enter valid product details.")
 
             return redirect(
-                url_for("edit_product", product_id=product_id)
+                url_for(
+                    "edit_product",
+                    product_id=product_id
+                )
             )
 
         # UPDATE IMAGE IF NEW IMAGE SELECTED
@@ -507,7 +621,10 @@ def edit_product(product_id):
                 flash("Invalid image format.")
 
                 return redirect(
-                    url_for("edit_product", product_id=product_id)
+                    url_for(
+                        "edit_product",
+                        product_id=product_id
+                    )
                 )
 
             extension = secure_filename(
@@ -517,7 +634,10 @@ def edit_product(product_id):
             filename = str(uuid.uuid4()) + "." + extension
 
             image.save(
-                os.path.join(UPLOAD_FOLDER, filename)
+                os.path.join(
+                    UPLOAD_FOLDER,
+                    filename
+                )
             )
 
             old_image_path = os.path.join(
@@ -526,6 +646,7 @@ def edit_product(product_id):
             )
 
             if os.path.exists(old_image_path):
+
                 os.remove(old_image_path)
 
         conn.execute("""
@@ -563,10 +684,14 @@ def edit_product(product_id):
 
 
 # DELETE PRODUCT
-@app.route("/delete_product/<int:product_id>", methods=["POST"])
+@app.route(
+    "/delete_product/<int:product_id>",
+    methods=["POST"]
+)
 def delete_product(product_id):
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
@@ -598,6 +723,7 @@ def delete_product(product_id):
         )
 
         if os.path.exists(image_path):
+
             os.remove(image_path)
 
         flash("Product deleted successfully!")
@@ -612,10 +738,14 @@ def delete_product(product_id):
 
 
 # COST CALCULATOR
-@app.route("/cost_calculator", methods=["GET", "POST"])
+@app.route(
+    "/cost_calculator",
+    methods=["GET", "POST"]
+)
 def cost_calculator():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     total_cost = None
@@ -658,10 +788,14 @@ def cost_calculator():
 
 
 # PRICE RECOMMENDATION
-@app.route("/price_recommendation", methods=["GET", "POST"])
+@app.route(
+    "/price_recommendation",
+    methods=["GET", "POST"]
+)
 def price_recommendation():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     recommended_price = None
@@ -670,8 +804,13 @@ def price_recommendation():
 
         try:
 
-            cost = float(request.form.get("cost", 0))
-            profit = float(request.form.get("profit", 0))
+            cost = float(
+                request.form.get("cost", 0)
+            )
+
+            profit = float(
+                request.form.get("profit", 0)
+            )
 
             recommended_price = cost + (
                 cost * profit / 100
@@ -688,10 +827,14 @@ def price_recommendation():
 
 
 # PROFIT AND LOSS
-@app.route("/profit_loss", methods=["GET", "POST"])
+@app.route(
+    "/profit_loss",
+    methods=["GET", "POST"]
+)
 def profit_loss():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     profit = None
@@ -712,9 +855,11 @@ def profit_loss():
             result = revenue - cost
 
             if result >= 0:
+
                 profit = result
 
             else:
+
                 loss = abs(result)
 
         except ValueError:
@@ -729,10 +874,14 @@ def profit_loss():
 
 
 # SALES PREDICTION
-@app.route("/sales_prediction", methods=["GET", "POST"])
+@app.route(
+    "/sales_prediction",
+    methods=["GET", "POST"]
+)
 def sales_prediction():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     prediction = None
@@ -768,6 +917,7 @@ def sales_prediction():
 def voice_assistant():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     return render_template("voice_assistant.html")
@@ -778,18 +928,18 @@ def voice_assistant():
 def profile():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
 
-    user = conn.execute(
-        """
+    user = conn.execute("""
         SELECT id, name, email
         FROM users
         WHERE id = ?
-        """,
-        (session["user_id"],)
-    ).fetchone()
+    """, (
+        session["user_id"],
+    )).fetchone()
 
     conn.close()
 
@@ -800,22 +950,25 @@ def profile():
 
 
 # EDIT PROFILE
-@app.route("/edit_profile", methods=["GET", "POST"])
+@app.route(
+    "/edit_profile",
+    methods=["GET", "POST"]
+)
 def edit_profile():
 
     if not login_required():
+
         return redirect(url_for("login"))
 
     conn = get_db()
 
-    user = conn.execute(
-        """
+    user = conn.execute("""
         SELECT *
         FROM users
         WHERE id = ?
-        """,
-        (session["user_id"],)
-    ).fetchone()
+    """, (
+        session["user_id"],
+    )).fetchone()
 
     if request.method == "POST":
 
@@ -876,9 +1029,9 @@ def edit_profile():
 # START APPLICATION
 if __name__ == "__main__":
 
-    create_database()
-
-    print("RURAL WOMEN ENTERPRISE WEBSITE STARTING...")
+    print(
+        "RURAL WOMEN ENTERPRISE WEBSITE STARTING..."
+    )
 
     app.run(
         host="0.0.0.0",
