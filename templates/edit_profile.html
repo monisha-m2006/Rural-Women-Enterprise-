@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Profile - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f4f7f4;
+        }
+
+        .profile-container {
+            max-width: 520px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+        }
+
+        .profile-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 15px;
+            background: #e5f5e9;
+            color: #218838;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+        }
+
+        .profile-container h1 {
+            text-align: center;
+            color: #218838;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #218838;
+            box-shadow: 0 0 5px rgba(33,136,56,0.2);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            background: #218838;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: #176b2b;
+        }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #218838;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .profile-container {
+                margin: 30px 15px;
+                padding: 25px 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <div class="profile-icon">👤</div>
+
+        <h1>Edit My Profile</h1>
+
+        <p class="subtitle">
+            Update your personal information
+        </p>
+
+        <form method="POST">
+
+            <div class="form-group">
+
+                <label for="name">Full Name</label>
+
+                <input type="text"
+                       id="name"
+                       name="name"
+                       value="{{ user['name'] }}"
+                       placeholder="Enter your full name"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       value="{{ user['email'] }}"
+                       placeholder="Enter your email address"
+                       required>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+                💾 Save Changes
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('profile') }}" class="back-btn">
+            ← Back to Profile
+        </a>
+
+    </div>
+
+</body>
+</html>

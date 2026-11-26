@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Marketplace - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f5f8f5;
+        }
+
+        .marketplace-container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .marketplace-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .marketplace-header h1 {
+            color: #287a45;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .marketplace-header p {
+            color: #777;
+            font-size: 16px;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            flex: 1;
+            min-width: 200px;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .filter-form input:focus,
+        .filter-form select:focus {
+            outline: none;
+            border-color: #287a45;
+        }
+
+        .filter-btn,
+        .reset-btn {
+            padding: 13px 23px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .filter-btn {
+            background: #287a45;
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background: #1d6035;
+        }
+
+        .reset-btn {
+            background: #eeeeee;
+            color: #444;
+        }
+
+        .reset-btn:hover {
+            background: #dddddd;
+        }
+
+        .add-product-container {
+            text-align: right;
+            margin: 25px 0;
+        }
+
+        .add-product-btn {
+            display: inline-block;
+            background: #287a45;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .add-product-btn:hover {
+            background: #1d6035;
+            transform: translateY(-2px);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.14);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            background: #eeeeee;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .category-label {
+            display: inline-block;
+            background: #e4f3e8;
+            color: #287a45;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .product-info h3 {
+            color: #333;
+            font-size: 19px;
+            margin: 8px 0;
+        }
+
+        .product-price {
+            color: #287a45;
+            font-weight: bold;
+            font-size: 21px;
+            margin: 12px 0;
+        }
+
+        .seller-name {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .details-btn {
+            display: block;
+            text-align: center;
+            background: #287a45;
+            color: white;
+            padding: 11px;
+            margin-top: 15px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .details-btn:hover {
+            background: #1d6035;
+        }
+
+        .no-products {
+            background: white;
+            text-align: center;
+            padding: 55px 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .no-products h3 {
+            color: #287a45;
+            margin-bottom: 10px;
+        }
+
+        .no-products p {
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .marketplace-header h1 {
+                font-size: 25px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+            }
+
+            .filter-form input,
+            .filter-form select,
+            .filter-btn,
+            .reset-btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .add-product-container {
+                text-align: center;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="marketplace-container">
+
+        <div class="marketplace-header">
+
+            <h1>🌸 Rural Women Enterprise Marketplace</h1>
+
+            <p>
+                Discover and support products created by rural women entrepreneurs.
+            </p>
+
+        </div>
+
+        <!-- SEARCH AND CATEGORY FILTER -->
+
+        <div class="filter-box">
+
+            <form method="GET"
+                  action="{{ url_for('marketplace') }}"
+                  class="filter-form">
+
+                <input type="text"
+                       name="search"
+                       placeholder="🔍 Search products..."
+                       value="{{ search }}">
+
+                <select name="category">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="filter-btn">
+                    Search / Filter
+                </button>
+
+                <a href="{{ url_for('marketplace') }}"
+                   class="reset-btn">
+                    Reset
+                </a>
+
+            </form>
+
+        </div>
+
+        <!-- ADD PRODUCT BUTTON -->
+
+        <div class="add-product-container">
+
+            <a href="{{ url_for('add_product') }}"
+               class="add-product-btn">
+
+                + Add Your Product
+
+            </a>
+
+        </div>
+
+        <!-- PRODUCTS -->
+
+        {% if products %}
+
+        <div class="products-grid">
+
+            {% for product in products %}
+
+            <div class="product-card">
+
+                <img src="{{ url_for('static', filename='uploads/' + product['image']) }}"
+                     alt="{{ product['product_name'] }}">
+
+                <div class="product-info">
+
+                    <span class="category-label">
+                        {{ product['category'] or 'Other' }}
+                    </span>
+
+                    <h3>
+                        {{ product['product_name'] }}
+                    </h3>
+
+                    <p class="product-price">
+                        ₹{{ "%.2f"|format(product['price']) }}
+                    </p>
+
+                    <p class="seller-name">
+                        👤 Seller: {{ product['seller_name'] }}
+                    </p>
+
+                    <a href="{{ url_for('product_details', product_id=product['id']) }}"
+                       class="details-btn">
+
+                        View Details →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="no-products">
+
+            <h3>🔍 No Products Found</h3>
+
+            <p>
+                Try another category or search keyword.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

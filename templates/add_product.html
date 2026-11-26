@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Product - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        body {
+            background: #f4f8f4;
+        }
+
+        .form-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            color: #287a45;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: white;
+            color: #222;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #287a45;
+            box-shadow: 0 0 5px rgba(40,122,69,0.2);
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .image-preview {
+            display: none;
+            width: 180px;
+            height: 160px;
+            object-fit: contain;
+            margin-top: 15px;
+            border-radius: 8px;
+            background: #f5f8f5;
+            padding: 5px;
+        }
+
+        .image-note {
+            color: #777;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #287a45;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #1d6035;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            color: #287a45;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 600px) {
+
+            .form-container {
+                margin: 15px;
+                padding: 20px;
+            }
+
+            .form-container h2 {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>🌸 Rural Women Enterprise</h2>
+
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_products') }}">My Products</a>
+        </div>
+
+    </nav>
+
+
+    <div class="form-container">
+
+        <h2>🛍️ Add New Product</h2>
+
+        <p class="form-subtitle">
+            Share your handmade products with customers.
+        </p>
+
+
+        <form method="POST"
+              action="{{ url_for('add_product') }}"
+              enctype="multipart/form-data">
+
+
+            <!-- PRODUCT NAME -->
+
+            <div class="form-group">
+
+                <label>Product Name</label>
+
+                <input type="text"
+                       name="product_name"
+                       placeholder="Enter product name"
+                       required>
+
+            </div>
+
+
+            <!-- PRODUCT CATEGORY -->
+
+            <div class="form-group">
+
+                <label>Product Category</label>
+
+                <select name="category" required>
+
+                    <option value="" selected disabled>
+                        -- Select Product Category --
+                    </option>
+
+                    <option value="Handmade Products">
+                        Handmade Products
+                    </option>
+
+                    <option value="Food Products">
+                        Food Products
+                    </option>
+
+                    <option value="Clothing">
+                        Clothing
+                    </option>
+
+                    <option value="Home Decor">
+                        Home Decor
+                    </option>
+
+                    <option value="Beauty Products">
+                        Beauty Products
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- PRODUCT PRICE -->
+
+            <div class="form-group">
+
+                <label>Product Price (₹)</label>
+
+                <input type="number"
+                       name="price"
+                       placeholder="Enter product price"
+                       min="0.01"
+                       step="0.01"
+                       required>
+
+            </div>
+
+
+            <!-- PRODUCT DESCRIPTION -->
+
+            <div class="form-group">
+
+                <label>Product Description</label>
+
+                <textarea name="description"
+                          placeholder="Describe your product..."
+                          required></textarea>
+
+            </div>
+
+
+            <!-- PRODUCT IMAGE -->
+
+            <div class="form-group">
+
+                <label>Product Image</label>
+
+                <input type="file"
+                       id="productImage"
+                       name="image"
+                       accept=".png,.jpg,.jpeg,.webp"
+                       required>
+
+                <p class="image-note">
+                    Supported formats: PNG, JPG, JPEG, WEBP
+                </p>
+
+                <img id="imagePreview"
+                     class="image-preview"
+                     alt="Selected Product Preview">
+
+            </div>
+
+
+            <!-- SUBMIT BUTTON -->
+
+            <button type="submit" class="submit-btn">
+                + Add Product
+            </button>
+
+
+        </form>
+
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- IMAGE PREVIEW SCRIPT -->
+
+    <script>
+
+        const productImage = document.getElementById("productImage");
+        const imagePreview = document.getElementById("imagePreview");
+
+        productImage.addEventListener("change", function() {
+
+            const file = this.files[0];
+
+            if (file) {
+
+                const allowedTypes = [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+                    alert("Please select PNG, JPG, JPEG or WEBP image.");
+                    this.value = "";
+                    imagePreview.style.display = "none";
+                    return;
+                }
+
+                imagePreview.src = URL.createObjectURL(file);
+                imagePreview.style.display = "block";
+
+            } else {
+
+                imagePreview.style.display = "none";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

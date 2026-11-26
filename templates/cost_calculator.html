@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cost Calculator - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f1f8f2;
+        }
+
+        .calculator-container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .calculator-container h1 {
+            text-align: center;
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .calculator-subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .calculator-container label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .calculator-container input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .calculator-container input:focus {
+            outline: none;
+            border-color: #388e3c;
+            box-shadow: 0 0 5px rgba(56,142,60,0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .calculate-btn {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            background: #1b5e20;
+        }
+
+        .clear-btn {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #ddd;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 8px;
+            text-align: center;
+            color: #245c35;
+            font-size: 22px;
+        }
+
+        .calculator-note {
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .calculator-container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>🌸 Rural Women Enterprise</h2>
+
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout" class="nav-button">Logout</a>
+    </div>
+</nav>
+
+<div class="calculator-container">
+
+    <h1>💰 Product Cost Calculator</h1>
+
+    <p class="calculator-subtitle">
+        Calculate the total cost of making your product.
+    </p>
+
+    <form id="costForm">
+
+        <label for="raw">🧵 Raw Materials Cost (₹)</label>
+        <input type="number" id="raw"
+               min="0" step="0.01"
+               placeholder="Enter raw materials cost"
+               required>
+
+        <label for="labour">👩‍🔧 Labour Cost (₹)</label>
+        <input type="number" id="labour"
+               min="0" step="0.01"
+               placeholder="Enter labour cost"
+               required>
+
+        <label for="packaging">📦 Packaging Cost (₹)</label>
+        <input type="number" id="packaging"
+               min="0" step="0.01"
+               placeholder="Enter packaging cost"
+               required>
+
+        <label for="other">💡 Other Expenses (₹)</label>
+        <input type="number" id="other"
+               min="0" step="0.01"
+               placeholder="Enter other expenses"
+               required>
+
+        <div class="button-group">
+
+            <button type="submit" class="calculate-btn">
+                Calculate Total Cost
+            </button>
+
+            <button type="reset" class="clear-btn">
+                Clear
+            </button>
+
+        </div>
+
+    </form>
+
+    <h2 id="result"></h2>
+
+    <p class="calculator-note">
+        🌸 Manage your production expenses and understand your product cost.
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("costForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let raw = Number(document.getElementById("raw").value);
+    let labour = Number(document.getElementById("labour").value);
+    let packaging = Number(document.getElementById("packaging").value);
+    let other = Number(document.getElementById("other").value);
+
+    let total = raw + labour + packaging + other;
+
+    let result = document.getElementById("result");
+
+    result.style.display = "block";
+
+    result.innerHTML =
+        "Total Product Cost: ₹" + total.toFixed(2);
+
+});
+
+document.getElementById("costForm").addEventListener("reset", function() {
+
+    let result = document.getElementById("result");
+
+    result.style.display = "none";
+    result.innerHTML = "";
+
+});
+
+</script>
+
+</body>
+</html>

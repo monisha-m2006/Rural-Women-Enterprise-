@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Products - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .products-container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .product-info h3 {
+            margin: 10px 0;
+        }
+
+        .category-label {
+            display: inline-block;
+            background: #e4f3e8;
+            color: #287a45;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .product-price {
+            color: #287a45;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            align-items: stretch;
+        }
+
+        .product-actions a,
+        .product-actions button {
+            flex: 1;
+            display: block;
+            text-align: center;
+            padding: 10px 5px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .details-btn {
+            background: #287a45;
+        }
+
+        .edit-btn {
+            background: #2875b8;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .product-actions form {
+            flex: 1;
+            display: flex;
+            margin: 0;
+        }
+
+        .product-actions form button {
+            width: 100%;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .add-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #287a45;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="products-container">
+
+        <h2 class="page-title">My Products</h2>
+
+        <center>
+            <a href="{{ url_for('add_product') }}" class="add-btn">
+                + Add New Product
+            </a>
+        </center>
+
+        {% if products %}
+
+        <div class="products-grid">
+
+            {% for product in products %}
+
+            <div class="product-card">
+
+                <img src="{{ url_for('static', filename='uploads/' + product['image']) }}"
+                     alt="{{ product['product_name'] }}">
+
+                <div class="product-info">
+
+                    <span class="category-label">
+                        Category: {{ product['category'] or 'Other' }}
+                    </span>
+
+                    <h3>{{ product['product_name'] }}</h3>
+
+                    <p class="product-price">
+                        ₹{{ "%.2f"|format(product['price']) }}
+                    </p>
+
+                    <p>{{ product['description'] }}</p>
+
+                    <div class="product-actions">
+
+                        <a href="{{ url_for('product_details', product_id=product['id']) }}"
+                           class="details-btn">
+                            Details
+                        </a>
+
+                        <a href="{{ url_for('edit_product', product_id=product['id']) }}"
+                           class="edit-btn">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_product', product_id=product['id']) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this product?');">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-message">
+
+            <h3>No Products Added Yet!</h3>
+
+            <p>Start adding your products to the marketplace.</p>
+
+            <a href="{{ url_for('add_product') }}" class="add-btn">
+                Add Product
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

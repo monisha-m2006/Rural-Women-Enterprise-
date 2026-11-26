@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tamil Voice Assistant - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f1f8f2;
+        }
+
+        .voice-container {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .voice-icon {
+            font-size: 65px;
+            margin-bottom: 10px;
+        }
+
+        .voice-container h1 {
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .voice-box {
+            background: #f1f8f2;
+            padding: 25px;
+            border-radius: 14px;
+            margin-top: 20px;
+        }
+
+        .voice-box h2 {
+            color: #245c35;
+        }
+
+        .voice-box p {
+            line-height: 1.7;
+        }
+
+        .voice-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .voice-buttons button {
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .start-btn {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #1b5e20;
+        }
+
+        .stop-btn {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #b71c1c;
+        }
+
+        #status {
+            color: #2e7d32;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .response-card {
+            background: white;
+            padding: 18px;
+            margin-top: 18px;
+            border-radius: 10px;
+            border-left: 5px solid #388e3c;
+            text-align: left;
+            min-height: 65px;
+            overflow-wrap: anywhere;
+        }
+
+        .response-card h3 {
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .response-card p {
+            color: #555;
+        }
+
+        .commands-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fff8e1;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .commands-box h3 {
+            color: #795548;
+        }
+
+        .commands-box ul {
+            line-height: 2;
+            color: #555;
+            padding-left: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .voice-container {
+                margin: 25px 15px;
+                padding: 20px;
+            }
+
+            .voice-buttons {
+                flex-direction: column;
+            }
+
+            .voice-buttons button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <h2>🌸 Rural Women Enterprise</h2>
+
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout" class="nav-button">Logout</a>
+    </div>
+
+</nav>
+
+<div class="voice-container">
+
+    <div class="voice-icon">🎤</div>
+
+    <h1>Tamil Voice Assistant</h1>
+
+    <p class="subtitle">
+        Manage your business easily using Tamil voice commands.
+    </p>
+
+    <div class="voice-box">
+
+        <h2>வணக்கம்! 👋</h2>
+
+        <p>
+            கீழே உள்ள பொத்தானை அழுத்தி தமிழில் பேசுங்கள்.
+            நான் உங்களுக்கு உதவுகிறேன்!
+        </p>
+
+        <div class="voice-buttons">
+
+            <button class="start-btn" onclick="startListening()">
+                🎤 Start Speaking
+            </button>
+
+            <button class="stop-btn" onclick="stopListening()">
+                ⏹ Stop
+            </button>
+
+        </div>
+
+        <p id="status">
+            Ready to listen...
+        </p>
+
+        <div class="response-card">
+
+            <h3>🗣️ Your Voice Input</h3>
+
+            <p id="userText">
+                இங்கே உங்கள் குரல் பதிவு தோன்றும்.
+            </p>
+
+        </div>
+
+        <div class="response-card">
+
+            <h3>🤖 Assistant Response</h3>
+
+            <p id="assistantResponse">
+                நான் உங்களுக்கு உதவ தயாராக இருக்கிறேன்!
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="commands-box">
+
+        <h3>💡 Try These Tamil Commands</h3>
+
+        <ul>
+            <li>வணக்கம்</li>
+            <li>பொருட்கள் பற்றி சொல்லுங்கள்</li>
+            <li>செலவு கணக்கிடுவது எப்படி?</li>
+            <li>லாபம் பற்றி சொல்லுங்கள்</li>
+            <li>விலை கணக்கிடுவது எப்படி?</li>
+            <li>விற்பனை கணிப்பு பற்றி சொல்லுங்கள்</li>
+        </ul>
+
+    </div>
+
+</div>
+
+<script>
+
+let recognition;
+let isListening = false;
+
+if ('webkitSpeechRecognition' in window ||
+    'SpeechRecognition' in window) {
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "ta-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+
+        isListening = true;
+
+        document.getElementById("status").innerHTML =
+            "🔴 Listening... தமிழில் பேசுங்கள்";
+
+    };
+
+    recognition.onresult = function(event) {
+
+        let speech = event.results[0][0].transcript;
+
+        document.getElementById("userText").innerHTML = speech;
+
+        processCommand(speech);
+
+    };
+
+    recognition.onend = function() {
+
+        isListening = false;
+
+        document.getElementById("status").innerHTML =
+            "Listening stopped.";
+
+    };
+
+    recognition.onerror = function(event) {
+
+        isListening = false;
+
+        let errorMessage =
+            "குரலை பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.";
+
+        if (event.error === "not-allowed") {
+            errorMessage =
+                "Microphone permission கொடுக்கவும்.";
+        }
+        else if (event.error === "no-speech") {
+            errorMessage =
+                "உங்கள் குரல் கேட்கவில்லை. மீண்டும் பேசுங்கள்.";
+        }
+
+        document.getElementById("assistantResponse").innerHTML =
+            errorMessage;
+
+        document.getElementById("status").innerHTML =
+            "⚠️ Voice recognition error";
+
+    };
+
+} else {
+
+    document.getElementById("assistantResponse").innerHTML =
+        "இந்த browser voice recognition-ஐ support செய்யவில்லை. Google Chrome பயன்படுத்தவும்.";
+
+    document.getElementById("status").innerHTML =
+        "Browser not supported.";
+
+}
+
+function startListening() {
+
+    if (recognition && !isListening) {
+
+        try {
+            recognition.start();
+        }
+        catch (error) {
+            document.getElementById("status").innerHTML =
+                "மீண்டும் முயற்சி செய்யுங்கள்.";
+        }
+
+    }
+
+}
+
+function stopListening() {
+
+    if (recognition && isListening) {
+        recognition.stop();
+    }
+
+    window.speechSynthesis.cancel();
+
+}
+
+function speak(text) {
+
+    window.speechSynthesis.cancel();
+
+    let speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = "ta-IN";
+    speech.rate = 0.9;
+
+    window.speechSynthesis.speak(speech);
+
+}
+
+function processCommand(command) {
+
+    let response = "";
+
+    if (command.includes("வணக்கம்")) {
+
+        response =
+            "வணக்கம்! Rural Women Enterprise-க்கு வரவேற்கிறோம்.";
+
+    }
+
+    else if (command.includes("மார்க்கெட்") ||
+             command.includes("பொருள்") ||
+             command.includes("விற்பனை")) {
+
+        response =
+            "Digital Marketplace பகுதியில் உங்கள் பொருட்களை விற்பனை செய்யலாம்.";
+
+    }
+
+    else if (command.includes("செலவு")) {
+
+        response =
+            "Cost Calculator மூலம் உங்கள் பொருள் தயாரிப்பு செலவைக் கணக்கிடலாம்.";
+
+    }
+
+    else if (command.includes("லாபம்") ||
+             command.includes("நஷ்டம்")) {
+
+        response =
+            "Profit and Loss பகுதியில் உங்கள் வருமானம் மற்றும் செலவைக் கணக்கிடலாம்.";
+
+    }
+
+    else if (command.includes("விலை")) {
+
+        response =
+            "Price Recommendation மூலம் உங்கள் பொருளுக்கு விற்பனை விலையை கணக்கிடலாம்.";
+
+    }
+
+    else if (command.includes("கணிப்பு") ||
+             command.includes("விற்பனை கணிப்பு")) {
+
+        response =
+            "Sales Prediction பகுதியில் கடந்த மூன்று மாத விற்பனையை வைத்து அடுத்த மாத விற்பனையை கணிக்கலாம்.";
+
+    }
+
+    else if (command.includes("உதவி")) {
+
+        response =
+            "நீங்கள் பொருட்கள், செலவு, லாபம், விலை மற்றும் விற்பனை கணிப்பு பற்றி கேட்கலாம்.";
+
+    }
+
+    else {
+
+        response =
+            "மன்னிக்கவும். உங்கள் கேள்வி புரியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.";
+
+    }
+
+    document.getElementById("assistantResponse").innerHTML = response;
+
+    speak(response);
+
+}
+
+</script>
+
+</body>
+</html>

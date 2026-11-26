@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        body {
+            background: #f4f8f4;
+        }
+
+        .form-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            color: #287a45;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #287a45;
+            box-shadow: 0 0 5px rgba(40,122,69,0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .current-image-box {
+            background: #f5f8f5;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .current-image {
+            width: 180px;
+            height: 160px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            margin-top: 12px;
+            background: white;
+        }
+
+        .image-note {
+            color: #777;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #287a45;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #1d6035;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            color: #287a45;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 600px) {
+            .form-container {
+                margin: 15px;
+                padding: 20px;
+            }
+
+            .form-container h2 {
+                font-size: 23px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>🌸 Rural Women Enterprise</h2>
+
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_products') }}">My Products</a>
+        </div>
+
+    </nav>
+
+
+    <div class="form-container">
+
+        <h2>✏️ Edit Product</h2>
+
+        <p class="form-subtitle">
+            Update your product information below.
+        </p>
+
+
+        <form method="POST"
+              action="{{ url_for('edit_product', product_id=product['id']) }}"
+              enctype="multipart/form-data">
+
+
+            <!-- PRODUCT NAME -->
+
+            <div class="form-group">
+
+                <label>Product Name</label>
+
+                <input type="text"
+                       name="product_name"
+                       value="{{ product['product_name'] }}"
+                       placeholder="Enter product name"
+                       required>
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="form-group">
+
+                <label>Product Category</label>
+
+                <select name="category" required>
+
+                    {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if product['category'] == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- PRICE -->
+
+            <div class="form-group">
+
+                <label>Product Price (₹)</label>
+
+                <input type="number"
+                       name="price"
+                       value="{{ product['price'] }}"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="Enter product price"
+                       required>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+
+            <div class="form-group">
+
+                <label>Product Description</label>
+
+                <textarea name="description"
+                          placeholder="Enter product description"
+                          required>{{ product['description'] }}</textarea>
+
+            </div>
+
+
+            <!-- CURRENT IMAGE -->
+
+            <div class="form-group">
+
+                <label>Current Product Image</label>
+
+                <div class="current-image-box">
+
+                    <img src="{{ url_for('static', filename='uploads/' + product['image']) }}"
+                         class="current-image"
+                         alt="Current Product Image">
+
+                    <p class="image-note">
+                        This is your currently uploaded product image.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHANGE IMAGE -->
+
+            <div class="form-group">
+
+                <label>Change Product Image (Optional)</label>
+
+                <input type="file"
+                       name="image"
+                       accept=".png,.jpg,.jpeg,.webp">
+
+                <p class="image-note">
+                    Leave this empty to keep the existing image.
+                </p>
+
+            </div>
+
+
+            <!-- UPDATE BUTTON -->
+
+            <button type="submit" class="submit-btn">
+                ✓ Update Product
+            </button>
+
+
+        </form>
+
+
+        <a href="{{ url_for('my_products') }}" class="back-link">
+            ← Cancel and Back to My Products
+        </a>
+
+    </div>
+
+</body>
+</html>

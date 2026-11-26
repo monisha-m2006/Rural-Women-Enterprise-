@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sales Prediction - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f1f8f2;
+        }
+
+        .sales-container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .sales-container h1 {
+            text-align: center;
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .sales-container label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .sales-container input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .sales-container input:focus {
+            outline: none;
+            border-color: #388e3c;
+            box-shadow: 0 0 5px rgba(56,142,60,0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .predict-btn {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .predict-btn:hover {
+            background: #1b5e20;
+        }
+
+        .clear-btn {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #ddd;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 8px;
+            text-align: center;
+            color: #245c35;
+            line-height: 1.9;
+        }
+
+        .prediction-amount {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        #message {
+            color: #666;
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .sales-note {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .sales-container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <h2>🌸 Rural Women Enterprise</h2>
+
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout" class="nav-button">Logout</a>
+    </div>
+
+</nav>
+
+<div class="sales-container">
+
+    <h1>🤖 Sales Prediction</h1>
+
+    <p class="subtitle">
+        Enter your previous three months' sales
+        to estimate next month's sales.
+    </p>
+
+    <form id="salesForm">
+
+        <label for="month1">📊 Month 1 Sales (₹)</label>
+
+        <input type="number"
+               id="month1"
+               min="0"
+               step="0.01"
+               placeholder="Enter first month sales"
+               required>
+
+        <label for="month2">📊 Month 2 Sales (₹)</label>
+
+        <input type="number"
+               id="month2"
+               min="0"
+               step="0.01"
+               placeholder="Enter second month sales"
+               required>
+
+        <label for="month3">📊 Month 3 Sales (₹)</label>
+
+        <input type="number"
+               id="month3"
+               min="0"
+               step="0.01"
+               placeholder="Enter third month sales"
+               required>
+
+        <div class="button-group">
+
+            <button type="submit" class="predict-btn">
+                Predict Next Month Sales
+            </button>
+
+            <button type="reset" class="clear-btn">
+                Clear
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="result"></div>
+
+    <p id="message"></p>
+
+    <p class="sales-note">
+        🌸 Use sales estimates to plan your business growth.
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("salesForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let month1 = Number(document.getElementById("month1").value);
+    let month2 = Number(document.getElementById("month2").value);
+    let month3 = Number(document.getElementById("month3").value);
+
+    let averageChange = (month3 - month1) / 2;
+
+    let prediction = Math.max(0, month3 + averageChange);
+
+    let result = document.getElementById("result");
+    let message = document.getElementById("message");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>✅ Sales Prediction Result</h3>
+
+        <div>Month 1 Sales: ₹${month1.toFixed(2)}</div>
+
+        <div>Month 2 Sales: ₹${month2.toFixed(2)}</div>
+
+        <div>Month 3 Sales: ₹${month3.toFixed(2)}</div>
+
+        <div class="prediction-amount">
+            Predicted Next Month Sales:
+            ₹${prediction.toFixed(2)}
+        </div>
+    `;
+
+    if (month3 > month1) {
+        message.innerHTML =
+            "📈 Your sales show an increasing trend.";
+    }
+    else if (month3 < month1) {
+        message.innerHTML =
+            "📉 Your sales show a decreasing trend.";
+    }
+    else {
+        message.innerHTML =
+            "➡️ Your sales show a stable trend.";
+    }
+
+    message.innerHTML +=
+        "<br>This is an estimated prediction based on your previous sales trend.";
+
+});
+
+document.getElementById("salesForm").addEventListener("reset", function() {
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("result").innerHTML = "";
+
+    document.getElementById("message").innerHTML = "";
+
+});
+
+</script>
+
+</body>
+</html>

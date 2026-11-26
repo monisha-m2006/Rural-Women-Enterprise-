@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 40px 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+
+        .register-icon {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        .form-container h1 {
+            color: #245c35;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-container input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #d5d5d5;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-container input:focus {
+            border-color: #388e3c;
+            box-shadow: 0 0 5px rgba(56, 142, 60, 0.2);
+        }
+
+        .form-container button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 18px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .form-container button:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .flash-message {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .login-link {
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #2e7d32;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #555;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link:hover {
+            color: #2e7d32;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="register-icon">🌸</div>
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        Join the Rural Women Entrepreneurship Platform
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="text"
+               name="name"
+               placeholder="Full Name"
+               autocomplete="name"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Email Address"
+               autocomplete="email"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password (minimum 8 characters)"
+               minlength="8"
+               autocomplete="new-password"
+               required>
+
+        <button type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a href="/login">Login</a>
+    </p>
+
+    <a href="/" class="home-link">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Price Recommendation - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f1f8f2;
+        }
+
+        .price-container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .price-container h1 {
+            text-align: center;
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .price-container label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .price-container input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .price-container input:focus {
+            outline: none;
+            border-color: #388e3c;
+            box-shadow: 0 0 5px rgba(56,142,60,0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .calculate-btn {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            background: #1b5e20;
+        }
+
+        .clear-btn {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #ddd;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 8px;
+            color: #245c35;
+            line-height: 1.9;
+        }
+
+        .selling-price {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .price-note {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .price-container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>🌸 Rural Women Enterprise</h2>
+
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout" class="nav-button">Logout</a>
+    </div>
+</nav>
+
+<div class="price-container">
+
+    <h1>🏷️ Price Recommendation</h1>
+
+    <p class="subtitle">
+        Find the right selling price for your products.
+    </p>
+
+    <form id="priceForm">
+
+        <label for="cost">💰 Product Cost (₹)</label>
+
+        <input type="number"
+               id="cost"
+               min="0.01"
+               step="0.01"
+               placeholder="Enter total product cost"
+               required>
+
+        <label for="profit">📈 Expected Profit (%)</label>
+
+        <input type="number"
+               id="profit"
+               min="0"
+               step="0.01"
+               placeholder="Enter profit percentage"
+               required>
+
+        <div class="button-group">
+
+            <button type="submit" class="calculate-btn">
+                Calculate Selling Price
+            </button>
+
+            <button type="reset" class="clear-btn">
+                Clear
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="result"></div>
+
+    <p class="price-note">
+        🌸 Set a suitable price and grow your business.
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("priceForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let cost = Number(document.getElementById("cost").value);
+    let profit = Number(document.getElementById("profit").value);
+
+    let profitAmount = cost * profit / 100;
+
+    let sellingPrice = cost + profitAmount;
+
+    let result = document.getElementById("result");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>✅ Price Calculation Result</h3>
+
+        <div>Product Cost: ₹${cost.toFixed(2)}</div>
+
+        <div>Expected Profit: ${profit.toFixed(2)}%</div>
+
+        <div>Profit Amount: ₹${profitAmount.toFixed(2)}</div>
+
+        <div class="selling-price">
+            Recommended Selling Price: ₹${sellingPrice.toFixed(2)}
+        </div>
+    `;
+
+});
+
+document.getElementById("priceForm").addEventListener("reset", function() {
+
+    let result = document.getElementById("result");
+
+    result.style.display = "none";
+    result.innerHTML = "";
+
+});
+
+</script>
+
+</body>
+</html>

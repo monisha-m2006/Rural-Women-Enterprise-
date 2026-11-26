@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profit & Loss Calculator - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f1f8f2;
+        }
+
+        .profit-container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .profit-container h1 {
+            text-align: center;
+            color: #245c35;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .profit-container label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .profit-container input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .profit-container input:focus {
+            outline: none;
+            border-color: #388e3c;
+            box-shadow: 0 0 5px rgba(56,142,60,0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .calculate-btn {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            background: #1b5e20;
+        }
+
+        .clear-btn {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #ddd;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 8px;
+            text-align: center;
+            line-height: 1.9;
+        }
+
+        #result.profit {
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            color: #245c35;
+        }
+
+        #result.loss {
+            background: #ffebee;
+            border-left: 5px solid #d32f2f;
+            color: #b71c1c;
+        }
+
+        #result.neutral {
+            background: #fff8e1;
+            border-left: 5px solid #f9a825;
+            color: #795548;
+        }
+
+        .result-amount {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .profit-note {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .profit-container {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>🌸 Rural Women Enterprise</h2>
+
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout" class="nav-button">Logout</a>
+    </div>
+</nav>
+
+<div class="profit-container">
+
+    <h1>📊 Profit & Loss Calculator</h1>
+
+    <p class="subtitle">
+        Calculate your business income, expenses and profit.
+    </p>
+
+    <form id="profitForm">
+
+        <label for="income">💰 Total Income (₹)</label>
+
+        <input type="number"
+               id="income"
+               min="0"
+               step="0.01"
+               placeholder="Enter total income"
+               required>
+
+        <label for="expenses">📉 Total Expenses (₹)</label>
+
+        <input type="number"
+               id="expenses"
+               min="0"
+               step="0.01"
+               placeholder="Enter total expenses"
+               required>
+
+        <div class="button-group">
+
+            <button type="submit" class="calculate-btn">
+                Calculate Profit or Loss
+            </button>
+
+            <button type="reset" class="clear-btn">
+                Clear
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="result"></div>
+
+    <p class="profit-note">
+        🌸 Track your business performance and manage your finances.
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("profitForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let income = Number(document.getElementById("income").value);
+    let expenses = Number(document.getElementById("expenses").value);
+
+    let difference = income - expenses;
+
+    let result = document.getElementById("result");
+
+    result.style.display = "block";
+
+    let percentage = income > 0
+        ? (Math.abs(difference) / income) * 100
+        : 0;
+
+    if (difference > 0) {
+
+        result.className = "profit";
+
+        result.innerHTML = `
+            <h3>✅ Your Business is in Profit!</h3>
+            <div>Total Income: ₹${income.toFixed(2)}</div>
+            <div>Total Expenses: ₹${expenses.toFixed(2)}</div>
+            <div class="result-amount">
+                Profit: ₹${difference.toFixed(2)}
+            </div>
+            <div>Profit Percentage: ${percentage.toFixed(2)}%</div>
+        `;
+
+    }
+    else if (difference < 0) {
+
+        result.className = "loss";
+
+        result.innerHTML = `
+            <h3>⚠️ Your Business is in Loss!</h3>
+            <div>Total Income: ₹${income.toFixed(2)}</div>
+            <div>Total Expenses: ₹${expenses.toFixed(2)}</div>
+            <div class="result-amount">
+                Loss: ₹${Math.abs(difference).toFixed(2)}
+            </div>
+            <div>Loss Percentage: ${percentage.toFixed(2)}%</div>
+        `;
+
+    }
+    else {
+
+        result.className = "neutral";
+
+        result.innerHTML = `
+            <h3>⚖️ No Profit, No Loss!</h3>
+            <div>Total Income: ₹${income.toFixed(2)}</div>
+            <div>Total Expenses: ₹${expenses.toFixed(2)}</div>
+            <div class="result-amount">
+                ₹0.00
+            </div>
+        `;
+
+    }
+
+});
+
+document.getElementById("profitForm").addEventListener("reset", function() {
+
+    let result = document.getElementById("result");
+
+    result.style.display = "none";
+    result.innerHTML = "";
+    result.className = "";
+
+});
+
+</script>
+
+</body>
+</html>

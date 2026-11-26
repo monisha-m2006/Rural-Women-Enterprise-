@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard - Rural Women Enterprise</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .product-summary {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .total-products-card {
+            background: #e4f3e8;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .total-products-card h2 {
+            color: #287a45;
+        }
+
+        .category-count-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .category-count-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .category-count-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .category-count-card h3 {
+            color: #287a45;
+        }
+
+        .category-count-card p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>🌸 Rural Women Enterprise</h2>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('my_products') }}">My Products</a>
+            <a href="/logout" class="nav-button">Logout</a>
+        </div>
+
+    </nav>
+
+
+    <section class="dashboard-container">
+
+        <h1>Welcome, {{ session.get('user_name', 'User') }}! 👋</h1>
+
+        <p>Manage your business with smart digital tools.</p>
+
+
+        <!-- PRODUCT SUMMARY -->
+
+        <div class="product-summary">
+
+            <div class="total-products-card">
+
+                <h2>🛍️ Total Products</h2>
+
+                <h1>{{ total_products }}</h1>
+
+                <p>Products added by you</p>
+
+            </div>
+
+
+            <!-- CATEGORY-WISE PRODUCT COUNT -->
+
+            <div class="category-count-section">
+
+                <h2>📊 My Products by Category</h2>
+
+                {% if category_counts %}
+
+                <div class="category-count-grid">
+
+                    {% for item in category_counts %}
+
+                    <div class="category-count-card">
+
+                        <h3>{{ item['category'] }}</h3>
+
+                        <p>{{ item['total'] }} Products</p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <p style="text-align:center;">
+                    No products available yet.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- DASHBOARD FEATURES -->
+
+        <div class="dashboard-grid">
+
+
+            <!-- MY PROFILE -->
+
+            <a href="/profile" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>👤</h2>
+                    <h3>My Profile</h3>
+                    <p>View your personal information.</p>
+                </div>
+
+            </a>
+
+
+            <!-- MY PRODUCTS -->
+
+            <a href="{{ url_for('my_products') }}" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>📦</h2>
+                    <h3>My Products</h3>
+                    <p>View, edit and delete your products.</p>
+                </div>
+
+            </a>
+
+
+            <!-- MARKETPLACE -->
+
+            <a href="/marketplace" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>🛍️</h2>
+                    <h3>Digital Marketplace</h3>
+                    <p>Sell your homemade products online.</p>
+                </div>
+
+            </a>
+
+
+            <!-- COST CALCULATOR -->
+
+            <a href="/cost_calculator" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>💰</h2>
+                    <h3>Cost Calculator</h3>
+                    <p>Calculate your product production cost.</p>
+                </div>
+
+            </a>
+
+
+            <!-- PRICE RECOMMENDATION -->
+
+            <a href="/price_recommendation" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>🏷️</h2>
+                    <h3>Price Recommendation</h3>
+                    <p>Find the right price for your products.</p>
+                </div>
+
+            </a>
+
+
+            <!-- PROFIT AND LOSS -->
+
+            <a href="/profit_loss" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>📊</h2>
+                    <h3>Profit & Loss</h3>
+                    <p>Track your business income and expenses.</p>
+                </div>
+
+            </a>
+
+
+            <!-- SALES PREDICTION -->
+
+            <a href="/sales_prediction" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>🤖</h2>
+                    <h3>AI Sales Prediction</h3>
+                    <p>Predict future product demand.</p>
+                </div>
+
+            </a>
+
+
+            <!-- VOICE ASSISTANT -->
+
+            <a href="/voice_assistant" class="dashboard-link">
+
+                <div class="dashboard-card">
+                    <h2>🎤</h2>
+                    <h3>Tamil Voice Assistant</h3>
+                    <p>Manage your business using voice commands.</p>
+                </div>
+
+            </a>
+
+
+        </div>
+
+    </section>
+
+</body>
+</html>
